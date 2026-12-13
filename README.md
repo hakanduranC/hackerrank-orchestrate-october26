@@ -1,15 +1,29 @@
-# Ghost Data Still Exists — deletion-audit agent
+# Ghost Data Still Exists
 
-An AI-powered auditor that decides, for each of 518 deletion requests, whether a person's data
-was actually removed by the audit time, and produces the ordered remediation and verification
-plan. Submission for HackerRank Orchestrate, October 2026.
+A deletion workflow reports success. Two days later, a screenshot still shows an active profile. Which record should an auditor trust?
 
-The system is a **plan–execute–verify agent with a deterministic parity floor**: code builds
-the case (identity, evidence index, policy, linked records), a bounded tool-calling agent
-investigates it and submits a typed verdict, deterministic guards verify every claim, and code
-composes the output. Design and measurements: [`code/ARCHITECTURE.md`](code/ARCHITECTURE.md),
-[`code/evaluation/evaluation_report.md`](code/evaluation/evaluation_report.md),
-[`code/evaluation/usage_report.md`](code/evaluation/usage_report.md).
+This Python agent checks **518 deletion requests** against identity history, deletion policy and 94 evidence files across six formats. It traces copies across storage systems, flags any process that could recreate them, and produces an ordered plan to fix and verify the remaining issues.
+
+[Architecture](code/ARCHITECTURE.md) · [Evaluation](code/evaluation/evaluation_report.md) · [Model usage](code/evaluation/usage_report.md) · [Challenge brief](problem_statement.md)
+
+## What the audit found
+
+On the **32 published examples**, the final system matched all 32 deletion statuses and 20 complete step sequences. It reached **95.5% step F1**. The difference matters because a correct status can still come with an incomplete remediation plan.
+
+On the larger set, adding screenshot evidence changed nine decisions. Seven moved from `COMPLETE` to `INCOMPLETE`. Those are changes in the audit findings. The 518 requests have no public answer key.
+
+## Try the baseline
+
+With Python 3.12 and [uv](https://docs.astral.sh/uv/), run the rules-based audit without an API key. The output goes to a separate file so the archived submission stays intact.
+
+```bash
+uv sync --frozen
+GHOST_OUTPUT_PATH=.cache/baseline.csv uv run --frozen python code/main.py --baseline-only
+```
+
+Without cached image extractions, the baseline cannot use screenshot evidence. The full configuration below includes the optional vision and language model steps.
+
+Built for HackerRank Orchestrate, October 2026.
 
 ## Setup
 
