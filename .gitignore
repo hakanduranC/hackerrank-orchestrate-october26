@@ -24,3 +24,7 @@ agent-trace.zip
 .DS_Store
 traces_*/
 agent-trace/
+
+# Local development transcript
+log.txt
+LOG.txt
